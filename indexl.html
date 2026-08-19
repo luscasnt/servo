@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Servos via Arduino</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 { color: #333; }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+    .control-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    input[type="range"] {
+      width: 100%;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Controle de Servo Motores</h1>
+  <button id="btnConnect">Conectar ao Arduino</button>
+
+  <div class="card">
+    <div class="control-group">
+      <label for="servo1">Servo 1: <span id="val1">90</span>°</label>
+      <input type="range" id="servo1" min="0" max="180" value="90">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="control-group">
+      <label for="servo2">Servo 2: <span id="val2">90</span>°</label>
+      <input type="range" id="servo2" min="0" max="180" value="90">
+    </div>
+  </div>
+
+  <script>
+    let port;
+    let writer;
+
+    // Conectar à porta serial do Arduino
+    document.getElementById('btnConnect').addEventListener('click', async () => {
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        writer = port.writable.getWriter();
+        alert('Arduino conectado com sucesso!');
+      } catch (err) {
+        alert('Erro ao conectar com o Arduino: ' + err);
+      }
+    });
+
+    // Enviar os comandos no formato "S1:<angulo>\n" ou "S2:<angulo>\n"
+    async function sendData(command) {
+      if (writer) {
+        const encoder = new TextEncoder();
+        await writer.write(encoder.encode(command + '\n'));
+      }
+    }
+
+    const slider1 = document.getElementById('servo1');
+    const val1 = document.getElementById('val1');
+    slider1.addEventListener('input', (e) => {
+      val1.textContent = e.target.value;
+      sendData(`S1:${e.target.value}`);
+    });
+
+    const slider2 = document.getElementById('servo2');
+    const val2 = document.getElementById('val2');
+    slider2.addEventListener('input', (e) => {
+      val2.textContent = e.target.value;
+      sendData(`S2:${e.target.value}`);
+    });
+  </script>
+
+</body>
+</html>
